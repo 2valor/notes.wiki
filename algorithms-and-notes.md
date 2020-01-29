@@ -51,7 +51,7 @@ class Solution:
 ```
 This triangle looks like a binary tree, and we can also use similar methods such as  **traverse** and **divide conquer** to solve it. However, the time complexity is totally different. For binary tree, it is `O(n)` if `n` is the number of leaf nodes or the number of paths. For **triangle**, it is `O(2^n)` if `n` is the number of leaf nodes or the number of the depth of the triangle, and the number of paths is `2^n`. 
 
-From this problem, we find there is recomputation in triangle and not in binary tree if we use these two methods. The difference between **DP** and **DC** is recomputation, so we can use **memoization** to optimize the solution.
+From this problem, we find there is recomputation in triangle and not in binary tree if we use these two methods. The difference between **DP** and **DC** is recomputation, so we can use **memoization** to optimize the solution. (**memoization** is an implementation of DP)
 ```python
 class Solution:
     def minimumTotal(self, triangle):
@@ -66,4 +66,20 @@ class Solution:
         memo[(x, y)] = min(left, right) + triangle[x][y]
         return memo[(x, y)]
 ``` 
+Now, the time complexity is `O(n^2)`, because memoization search try to find all nodes instead of all paths.
 
+What kind of functions can use **memoization**?  
+1. The function should **return** something
+1. The function should be a **pure function**
+
+**Memoization** is like **cache** is system design. **Memoization** is good at turning a **NP** to **P**.
+
+Three situations for using **DP**:
+1. To find minima or maxima (min/max)
+1. To find the number of possible ways (sum)
+1. To find availability, true of false (or)
+
+Three situations for not using **DP**:
+1. To find all specific ways (DFS)
+1. When the input is unordered
+1. The time complexity of brute force is already a polynomial  
