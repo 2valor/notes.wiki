@@ -2,7 +2,7 @@
 **Dynamic Programming** is a method for solving a complex problem by breaking it down into a collection of simpler subproblems, solving each of those subproblems just once, and storing their solutions using a memory-based data structure (array, map, etc). Each of the subproblem solutions is indexed in some way, typically based on the values of its input parameters, so as to facilitate its lookup. So the next time the same subproblem occurs, instead of recomputing its solution, one simply looks up the previously computed solution, thereby saving computation time. This technique of storing solutions to subproblems instead of recomputing them is called memoization.
 
 [How should I explain dynamic programming to a 4-year-old?](https://www.quora.com/How-should-I-explain-dynamic-programming-to-a-4-year-old/answer/Jonathan-Paulson)
-## e.g. Triangle
+## e.g. [Triangle](https://www.lintcode.com/problem/triangle/description)
 > Given a triangle, find the minimum path sum from top to bottom. Each step you may move to adjacent numbers on the row below.
 
 > Input the following triangle:  
@@ -83,3 +83,18 @@ Three situations for not using **DP**:
 1. To find all specific ways (DFS)
 1. When the input is unordered
 1. The time complexity of brute force is already a polynomial  
+## e.g. [Wildcard Matching](https://www.lintcode.com/problem/wildcard-matching/)
+>Implement wildcard pattern matching with support for `'?'` and `'*'`.  
+>* `'?'` Matches any single character.
+>* `'*'` Matches any sequence of characters (including the empty sequence).  
+>The matching should cover the entire input string (not partial).
+
+> Input:  
+"ab"  
+"?*"  
+Output: true  
+Explanation: '?' -> 'a' '*' -> 'b'
+
+
+
+
