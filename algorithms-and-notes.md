@@ -91,9 +91,82 @@ Three situations for not using **DP**:
 
 > Input:  
 "ab"  
-"?*"  
+"?\*"  
 Output: true  
-Explanation: '?' -> 'a' '*' -> 'b'
+Explanation: '?' -> 'a' '\*' -> 'b'
+```python
+class Solution:
+    """
+    @param s: A string 
+    @param p: A string includes "?" and "*"
+    @return: is Match?
+    """
+    def isMatch(self, s, p):
+        return self.helper(s, 0, p, 0, {})
+    def helper(self, s, i, p, j, memo):
+        if (i, j) in memo:
+            return memo[(i, j)]
+        if len(s) == i:
+            for index in range(j, len(p)):
+                if p[index] != '*':
+                    return False 
+            return True 
+        if len(p) == j:
+            return False
+        if p[j] == '*':
+            match = self.helper(s, i, p, j + 1, memo) or self.helper(s, i + 1, p, j, memo)
+        else:
+            match = self.isCharMatch(s[i], p[j]) and self.helper(s, i + 1, p, j + 1, memo)
+        memo[(i, j)] = match 
+        return memo[(i, j)]
+    def isCharMatch(self, a, b):
+        return a == b or b == '?'
+```
+This problem belongs to **two arrays DP** and it asks to find availability.
+## e.g. [Regular Expression Matching](http://www.lintcode.com/problem/regular-expression-matching/description)
+> Implement regular expression matching with support for '.' and '*'.  
+>* '.' Matches any single character.  
+>* '*' Matches zero or more of the preceding element.  
+>The matching should cover the entire input string (not partial).  
+The function prototype should be:  
+bool isMatch(string s, string p)  
+
+>Input："aa"，"a*"  
+Output：true  
+Explanation：  
+'*' can repeat a
+```python
+class Solution:
+    """
+    @param s: A string 
+    @param p: A string includes "." and "*"
+    @return: A boolean
+    """
+    def isMatch(self, s, p):
+        return self.helper(s, 0, p, 0, {})
+    def helper(self, s, i, p, j, memo):
+        if (i, j) in memo:
+            return memo[(i, j)]
+        if len(s) == i:
+            return self.isEmpty(p[j:])
+        if len(p) == j:
+            return False
+        if j + 1 < len(p) and p[j + 1] == '*':
+            match = self.helper(s, i, p, j + 2, memo) or (self.helper(s, i + 1, p, j, memo) and self.isCharMatch(s[i], p[j]))
+        else:
+            match = self.isCharMatch(s[i], p[j]) and self.helper(s, i + 1, p, j + 1, memo)
+        memo[(i, j)] = match 
+        return memo[(i, j)]
+    def isCharMatch(self, a, b):
+        return a == b or b == '.'
+    def isEmpty(self, p):
+        if len(p) % 2 == 1:
+            return False 
+        for i in range(len(p) // 2):
+            if p[2 * i + 1] != '*':
+                return False 
+        return True
+```
 
 
 
