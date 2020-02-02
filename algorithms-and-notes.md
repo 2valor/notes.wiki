@@ -261,6 +261,28 @@ class Solution:
                 continue
             memo[s] += self.helper(s[i:], dict, memo, max_length)
         return memo[s]
+```python
+class Solution:
+    """
+    @param: : A string
+    @param: : A set of word
+    @return: the number of possible sentences.
+    """
+
+    def wordBreak3(self, s, dict):
+        if not s or not dict:
+            return 0
+        lower_dict = set()
+        for word in dict:
+            lower_dict.add(word.lower())
+        s = s.lower()
+        dp = [0] * (len(s) + 1) # dp[i] means the possible way of dividing of s[:i]
+        dp[0] = 1 
+        for i in range(1, len(s) + 1):
+            for j in range(i + 1):
+                if s[i - j:i] in lower_dict:
+                    dp[i] += dp[i - j]
+        return dp[-1]
 ```
 
 
