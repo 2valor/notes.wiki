@@ -320,7 +320,27 @@ class Solution:
         memo[(start, end)] = minimum
         return memo[(start, end)]
 ```
-
+```python
+class Solution:
+    """
+    @param A: An integer array
+    @return: An integer
+    """
+    def stoneGame(self, A):
+        if not A:
+            return 0
+        dp = [[0] * (len(A)) for _ in range(len(A))]
+        # dp[i][j] = min(dp[i][mid] + dp[mid + 1][j]) + sum(A[i:j+1])
+        prefix_sum = [0] * (len(A) + 1)
+        for i in range(len(A)):
+            prefix_sum[i + 1] = prefix_sum[i] + A[i]
+        for i in range(len(A) - 1, -1, -1):
+            for j in range(i + 1, len(A)):
+                dp[i][j] = float("inf")
+                for mid in range(i, j):
+                    dp[i][j] = min(dp[i][j], dp[i][mid] + dp[mid + 1][j] + prefix_sum[j + 1] - prefix_sum[i])
+        return dp[0][len(A) - 1]
+```
 
 
 
