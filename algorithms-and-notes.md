@@ -167,6 +167,103 @@ class Solution:
                 return False 
         return True
 ```
+## e.g.[Word Break](https://www.lintcode.com/problem/word-break/)
+>Given a string s and a dictionary of words dict, determine if s can be broken into a space-separated sequence of one or more dictionary words.
+
+>Input:  "lintcode", ["lint", "code"]  
+	Output:  true
+```python
+This problem asks availability, so **DP** can be used.
+class Solution:
+    """
+    @param: s: A string
+    @param: dict: A dictionary of words dict
+    @return: A boolean
+    """
+    def wordBreak(self, s, dict):
+        if not dict:
+            return not s 
+        max_length = max(len(word) for word in dict)
+        return self.helper(s, dict, {}, max_length)
+    def helper(self, s, dict, memo, max_length):
+        if s in memo:
+            return memo[s]
+        if not s:
+            return True
+        for i in range(1, max_length + 1):
+            word = s[:i]
+            if word in dict and self.helper(s[i:], dict, memo, max_length):
+                memo[s] = True
+                return memo[s] 
+        memo[s] = False
+        return memo[s]
+```
+This method uses **memoization** and recursion, so it may cause **StackOverflow** if `len(s)` is too big and the recursion depth is too high. We can use iteration method to solve this.
+```python
+class Solution:
+    """
+    @param: s: A string
+    @param: dict: A dictionary of words dict
+    @return: A boolean
+    """
+    def wordBreak(self, s, dict):
+        if not dict:
+            return not s 
+        max_length = max(len(word) for word in dict)
+        dp = [False] * (len(s) + 1) # dp[i] means if s[:i] can be divided
+        dp[0] = True # s[:0] is ""
+        for i in range(1, len(s) + 1):
+            for j in range(min(i, max_length) + 1):
+                if dp[i - j] and s[i - j:i] in dict:
+                    dp[i] = True 
+                    break 
+        return dp[-1]
+```
+## e.g.[Word Break III](https://www.lintcode.com/problem/word-break-iii/description)
+>Give a dictionary of words and a sentence with all whitespace removed, return the number of sentences you can form by inserting whitespaces to the sentence so that each word can be found in the dictionary.
+
+>Input:  
+"CatMat"  
+["Cat", "Mat", "Ca", "tM", "at", "C", "Dog", "og", "Do"]  
+Output: 3  
+Explanation:  
+we can form 3 sentences, as follows:  
+"CatMat" = "Cat" + "Mat"  
+"CatMat" = "Ca" + "tM" + "at"  
+"CatMat" = "C" + "at" + "Mat"  
+This problem asks the number of possible ways, so *DP* can be used.
+```python
+class Solution:
+    """
+    @param: : A string
+    @param: : A set of word
+    @return: the number of possible sentences.
+    """
+
+    def wordBreak3(self, s, dict):
+        max_length = 0
+        lower_dict = set()
+        for word in dict:
+            max_length = max(max_length, len(word))
+            lower_dict.add(word.lower())
+        return self.helper(s.lower(), lower_dict, {}, max_length)
+    def helper(self, s, dict, memo, max_length):
+        if s in memo:
+            return memo[s]
+        if len(s) == 0:
+            return 1
+        memo[s] = 0
+        for i in range(1, max_length + 1):
+            if i > len(s):
+                break
+            word = s[:i]
+            if word not in dict:
+                continue
+            memo[s] += self.helper(s[i:], dict, memo, max_length)
+        return memo[s]
+```
+
+
 
 
 
