@@ -261,6 +261,7 @@ class Solution:
                 continue
             memo[s] += self.helper(s[i:], dict, memo, max_length)
         return memo[s]
+```
 ```python
 class Solution:
     """
@@ -284,7 +285,41 @@ class Solution:
                     dp[i] += dp[i - j]
         return dp[-1]
 ```
+## e.g.[Stone Game](https://www.lintcode.com/problem/stone-game/)
+>There is a stone game.At the beginning of the game the player picks n piles of stones in a line.  
+The goal is to merge the stones in one pile observing the following rules:  
+>1. At each step of the game,the player can merge two adjacent piles to a new pile.
+>1. The score is the number of stones in the new pile.  
+You are to determine the minimum of the total score.
 
+>Input: [4, 1, 1, 4]  
+Output: 18  
+Explanation:  
+>1. Merge second and third piles => [4, 2, 4], score = 2  
+>1. Merge the first two piles => [6, 4]，score = 8  
+>1. Merge the last two piles => [10], score = 18  
+```python
+class Solution:
+    """
+    @param A: An integer array
+    @return: An integer
+    """
+    def stoneGame(self, A):
+        return self.helper(0, len(A) - 1, A, {})
+    def helper(self, start, end, A, memo):
+        if (start, end) in memo:
+            return memo[(start, end)]
+        if start >= end:
+            return 0 
+        minimum= float("inf")
+        cost = sum(A[start:end+1])
+        for mid in range(start, end):
+            left = self.helper(start, mid, A, memo)
+            right = self.helper(mid + 1, end, A, memo)
+            minimum = min(minimum, left + right + cost)
+        memo[(start, end)] = minimum
+        return memo[(start, end)]
+```
 
 
 
