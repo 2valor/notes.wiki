@@ -530,5 +530,37 @@ class Solution:
                     dp[cur] = max(dp[cur], dp[pre] + 1)
         return max(dp)
 ```
-After sorting, it becomes a **LIS**
+After sorting, it becomes a **LIS**. **LIS** can also be solved by **binary search** whose time complexity is `O(nlogn)`.
+## e.g.[Largest Divisible Subset](https://www.lintcode.com/problem/largest-divisible-subset/description)
+>Given a set of distinct positive integers, find the largest subset such that every pair `(Si, Sj)` of elements in this subset satisfies: `Si % Sj = 0` or `Sj % Si = 0`.
+
+>Input: nums =  [1,2,3],   
+Output: [1,2] or [1,3]  
+```python
+class Solution:
+    """
+    @param: nums: a set of distinct positive integers
+    @return: the largest subset 
+    """
+    def largestDivisibleSubset(self, nums):
+        nums.sort()
+        res_len = 0
+        index = -1
+        dp = [1] * len(nums)
+        pre = [-1] * len(nums)
+        for i in range(len(nums)):
+            for j in range(i):
+                if nums[i] % nums[j] == 0 and dp[j] + 1 > dp[i]:
+                    dp[i] = dp[j] + 1 
+                    pre[i] = j 
+            if dp[i] >= res_len:
+                res_len = dp[i]
+                index = i
+        res = []
+        for _ in range(res_len):
+            res.append(nums[index])
+            index = pre[index]
+        return res
+```
+We are asked to get one possible answer, so we keep `pre` array to track the last element.
 
