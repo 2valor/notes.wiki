@@ -219,6 +219,60 @@ class Solution:
                     break 
         return dp[-1]
 ```
+**Memoization Search** is the **recursive** dynamic programming. **Multiple loops** is the **iterative** dynamic programming.
+
+None|Memoization search|Multiple loops
+-|------------------|----------------
+pros|Comes from recursion (DC), easy to achieve|No StackOverflow, can optimize space
+cons|easy to StackOverflow|Iteration condition and order are difficult
+
+What's more, all parts of **Multiple loops** correspond to the parts of **recursion**.
+
+DP|Recursion
+--|---------
+**State**, using dp[i] or dp[i][j] to represent the answer of some subproblem under some specific conditions.|**Definition**, the function signature contains input arguments and output
+**Function**, dp[i][j]=some smaller states to do max/min/sum/or operations.|**拆解**, how big problem can be divided into some small problems
+**Initialize**, such as dp[i][0], dp[0][0].|**Exit**, when recursive function terminate
+**Answer**, f[n][m] or max(f[n])|**调用**, recursive function called first time
+
+For problem **Triangle**
+```python
+# multiple loops, top down
+class Solution:
+    """
+    @param triangle: a list of lists of integers
+    @return: An integer, minimum path sum
+    """
+    def minimumTotal(self, triangle):
+        dp = [[0] * (i + 1) for i in range(len(triangle))]
+        dp[0][0] = triangle[0][0]
+        for i in range(1, len(triangle)):
+            dp[i][0] = dp[i - 1][0] + triangle[i][0]
+            dp[i][i] = dp[i - 1][i - 1] + triangle[i][i]
+        for i in range(2, len(triangle)):
+            for j in range(1, i):
+                dp[i][j] = min(dp[i - 1][j - 1], dp[i - 1][j]) + triangle[i][j]
+        return min(dp[-1])
+```
+```python
+# multiple loops, bottom multiple
+class Solution:
+    """
+    @param triangle: a list of lists of integers
+    @return: An integer, minimum path sum
+    """
+    def minimumTotal(self, triangle):
+        n = len(triangle)
+        dp = [[0] * (i + 1) for i in range(n)]
+        for i in range(n):
+            dp[-1][i] = triangle[-1][i]
+        for i in range(n - 2, -1, -1):
+            for j in range(i + 1):
+                dp[i][j] = min(dp[i + 1][j], dp[i + 1][j + 1]) + triangle[i][j]
+        return dp[0][0]
+```
+
+
 ## e.g.[Word Break III](https://www.lintcode.com/problem/word-break-iii/description)
 >Give a dictionary of words and a sentence with all whitespace removed, return the number of sentences you can form by inserting whitespaces to the sentence so that each word can be found in the dictionary.
 
@@ -341,7 +395,93 @@ class Solution:
                     dp[i][j] = min(dp[i][j], dp[i][mid] + dp[mid + 1][j] + prefix_sum[j + 1] - prefix_sum[i])
         return dp[0][len(A) - 1]
 ```
+## e.g.[Knight Shortest Path II](https://www.lintcode.com/problem/knight-shortest-path-ii/description)
+>Given a knight in a chessboard `n * m` (a binary matrix with 0 as empty and 1 as barrier). the knight initialize position is `(0, 0)` and he wants to reach position `(n - 1, m - 1)`, Knight can only be from left to right. Find the shortest path to the destination position, return the length of the route. Return `-1` if knight can not reached. If the knight is at (x, y), he can get to the following positions in one step:  
+>* (x + 1, y + 2)
+>* (x - 1, y + 2)
+>* (x + 2, y + 1)
+>* (x - 2, y + 1)
 
+>Input:  
+[0,0,0,0],[0,0,0,0],[0,0,0,0]]  
+Output:  
+3  
+Explanation:  
+[0,0]->[2,1]->[0,2]->[2,3]  
+```python
+class Solution:
+    """
+    @param grid: a chessboard included 0 and 1
+    @return: the shortest path
+    """
+    
+    def shortestPath2(self, grid):
+        if not grid or not grid[0]:
+            return -1
+        DIRECTIONS = [(-1, -2), (1, -2), (-2, -1), (2, -1)]
+        rows, cols = len(grid), len(grid[0])
+        dp = [[float("inf")] * cols for _ in range(rows)]
+        dp[0][0] = 0
+        for j in range(cols):
+            for i in range(rows):
+                if grid[i][j]:
+                    continue
+                for dx,dy in DIRECTIONS:
+                    i_ = i + dx
+                    j_ = j + dy
+                    if self.is_valid(grid, i_, j_):
+                        dp[i][j] = min(dp[i][j], dp[i_][j_] + 1)
+        if dp[-1][-1] == float("inf"):
+            return -1
+        return dp[-1][-1]
+    def is_valid(self, grid, i, j):
+        return 0 <= i < len(grid) and 0 <= j < len(grid[0])
+```
+This problem can use **DP** because it does not have **cycle dependency**. It also can use BFS, and BFS is better.
+## e.g.[Longest Continuous Increasing Subsequence II](https://www.lintcode.com/problem/longest-continuous-increasing-subsequence-ii/description)
+>Given an integer matrix. Find the longest increasing continuous subsequence in this matrix and return the length of it. The longest increasing continuous subsequence here can start at any position and go up/down/left/right.
+
+>Input:   
+    [  
+      [1, 2, 3, 4, 5],  
+      [16,17,24,23,6],  
+      [15,18,25,22,7],  
+      [14,19,20,21,8],  
+      [13,12,11,10,9]  
+    ]  
+Output: 25  
+Explanation: 1 -> 2 -> 3 -> 4 -> 5 -> ... -> 25 (Spiral from outside to inside.)  
+```python
+class Solution:
+    """
+    @param matrix: A 2D-array of integers
+    @return: an integer
+    """
+    def longestContinuousIncreasingSubsequence2(self, matrix):
+        if not matrix or not matrix[0]:
+            return 0
+        DIRECTIONS = [(0, 1), (0, -1), (1, 0), (-1, 0)]
+        rows, cols = len(matrix), len(matrix[0])
+        dp = [[1] * cols for _ in range(rows)]
+        res = 1
+        indice = self.getIndex(matrix)
+        for val, i, j in indice:
+            for dx, dy in DIRECTIONS:
+                i_, j_ = i + dx, j + dy 
+                if 0 <= i_ < rows and 0 <= j_ < cols and matrix[i_][j_] < matrix[i][j]:
+                    dp[i][j] = max(dp[i][j], dp[i_][j_] + 1)
+                    res = max(res, dp[i][j])
+        return res
+        
+    def getIndex(self, matrix):
+        indice = []
+        for i in range(len(matrix)):
+            for j in range(len(matrix[0])):
+                indice.append((matrix[i][j], i, j))
+        indice.sort()
+        return indice
+```
+In this problem, the position can go up/down/left/right but the path is based on the specific rule (from small to big number), so there dose not exist **cycle dependency**.  
 
 
 
