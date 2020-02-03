@@ -482,6 +482,53 @@ class Solution:
         return indice
 ```
 In this problem, the position can go up/down/left/right but the path is based on the specific rule (from small to big number), so there dose not exist **cycle dependency**.  
+## e.g.[Longest Increasing Subsequence](https://www.lintcode.com/problem/longest-increasing-subsequence/description)
+>Given a sequence of integers, find the longest increasing subsequence (LIS). You code should return the length of the LIS.
 
+>Example 1:  
+	Input:  [5,4,1,2,3]  
+	Output:  3  
+	Explanation: LIS is [1,2,3]  
+```python
+class Solution:
+    """
+    @param nums: An integer array
+    @return: The length of LIS (longest increasing subsequence)
+    """
+    def longestIncreasingSubsequence(self, nums):
+        if not nums:
+            return 0
+        dp = [1] * len(nums)
+        for i, val in enumerate(nums):
+            for j in range(i):
+                if nums[j] < val:
+                    dp[i] = max(dp[i], dp[j] + 1)
+        return max(dp)
+```
+For this problem, there is a direction (from left to right), so there is not **cycle dependency**.
+## e.g.[Russian Doll Envelopes](https://www.lintcode.com/problem/russian-doll-envelopes/description)
+>Give a number of envelopes with widths and heights given as a pair of integers `(w, h)`. One envelope can fit into another if and only if both the width and height of one envelope is greater than the width and height of the other envelope. Find the maximum number of nested layers of envelopes.
 
+>Input：[[5,4],[6,4],[6,7],[2,3]]  
+Output：3  
+Explanation：  
+the maximum number of envelopes you can Russian doll is 3 ([2,3] => [5,4] => [6,7]).  
+```python
+class Solution:
+    """
+    @param: envelopes: a number of envelopes with widths and heights
+    @return: the maximum number of envelopes
+    """
+    def maxEnvelopes(self, envelopes):
+        # write your code here
+        heights = [e[1] for e in sorted(envelopes, key = lambda x: (x[0], -x[1]))]
+        dp = [1] * len(heights)
+        res = 0
+        for cur, val in enumerate(heights):
+            for pre in range(cur):
+                if heights[pre] < val:
+                    dp[cur] = max(dp[cur], dp[pre] + 1)
+        return max(dp)
+```
+After sorting, it becomes a **LIS**
 
